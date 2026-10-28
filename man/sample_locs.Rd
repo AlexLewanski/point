@@ -13,11 +13,11 @@ sample_locs(
 )
 }
 \arguments{
-\item{cond_mean_list}{List of conditional means. This is only required for method = "kpp" or "greedy_kpp"}
+\item{cond_mean_list}{List of conditional means. This is only required for method = "random_means", "kpp", and "greedy_kpp".}
 
 \item{k}{The number of origins.}
 
-\item{method}{The method to use for coordinate initialization. The three options are "random" (random coordinates selected within the sp_bounds), or "kpp" (k-means++ on the conditional means), or "greedy_kpp" (greedy k-means++ on the conditional means).}
+\item{method}{The method to use for coordinate initialization. The options are "random" (random coordinates selected within the sp_bounds), "random_means", "kpp" (k-means++ on the conditional means), or "greedy_kpp" (greedy k-means++ on the conditional means).}
 
 \item{sp_bounds}{The boundaries to choose the initial coordinates. This is only required for method = "random"}
 

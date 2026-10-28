@@ -34,7 +34,7 @@ em_softassign_wrapper(
 
 \item{lik_equality_tol}{Value under which likelihoods are considered equivalent.}
 
-\item{init_method}{The method to use for initialization of the origin coordinates. The options are "random", "kpp", or "greedy_kpp". The latter two implement k-means++ or greedy k-means++ on the conditional means (default: "random").}
+\item{init_method}{The method to use for initialization of the origin coordinates. The options are "random", "random_means", "kpp", or "greedy_kpp". The latter two implement k-means++ or greedy k-means++ on the conditional means (default: "random").}
 
 \item{sp_bounds}{List of two vectors indicating minimum and maximum x and y values.}
 

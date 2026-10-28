@@ -1,8 +1,8 @@
 #' Create initial origin coordinates
 #'
-#' @param cond_mean_list List of conditional means. This is only required for method = "kpp" or "greedy_kpp"
+#' @param cond_mean_list List of conditional means. This is only required for method = "random_means", "kpp", and "greedy_kpp".
 #' @param k The number of origins.
-#' @param method The method to use for coordinate initialization. The three options are "random" (random coordinates selected within the sp_bounds), or "kpp" (k-means++ on the conditional means), or "greedy_kpp" (greedy k-means++ on the conditional means).
+#' @param method The method to use for coordinate initialization. The options are "random" (random coordinates selected within the sp_bounds), "random_means", "kpp" (k-means++ on the conditional means), or "greedy_kpp" (greedy k-means++ on the conditional means).
 #' @param sp_bounds The boundaries to choose the initial coordinates. This is only required for method = "random"
 #' @param n_cand The number of candidate origins to evaluate during each round of choosing origins. This is only used when method = "greedy_kpp".
 #'
@@ -11,7 +11,7 @@
 #'
 sample_locs <- function(cond_mean_list = NULL, k, method = 'random', sp_bounds = NULL, n_cand = 3) {
 
-  method <- match.arg(arg = method, choices = c('random', 'kpp', 'greedy_kpp'), several.ok = FALSE)
+  method <- match.arg(arg = method, choices = c('random', 'random_means', 'kpp', 'greedy_kpp'), several.ok = FALSE)
 
   #check K
   if (length(k) != 1L ||
@@ -55,6 +55,9 @@ sample_locs <- function(cond_mean_list = NULL, k, method = 'random', sp_bounds =
                            cbind(stats::runif(k,min=sp_bounds$x[1],max=sp_bounds$x[2]),
                                  stats::runif(k,min=sp_bounds$y[1],max=sp_bounds$y[2]))
                          },
+                         'random_means' = {
+                           sample_condmean(cond_mean_list = cond_mean_list, k = k)
+                         },
                          'kpp' = {
                            kpp(cond_mean_list = cond_mean_list, k = k, type = 'standard')
                          },
@@ -65,6 +68,35 @@ sample_locs <- function(cond_mean_list = NULL, k, method = 'random', sp_bounds =
   return(initial_locs)
 }
 
+
+
+#' Randomly sample conditional means
+#'
+#' @param cond_mean_list List of conditional means.
+#' @param k The number of origins.
+#'
+#' @returns A matrix (col = 2, row = k) of initial coordinates with x values in the first column and y values in the second.
+#' @export
+#'
+sample_condmean <- function(cond_mean_list, k) {
+  cond_mean_df <- do.call(rbind, lapply(cond_mean_list, function(x) matrix(as.vector(x), byrow = TRUE, ncol = 2)))
+
+  n_points <- nrow(cond_mean_df)
+
+  #input checks
+  if (length(k) != 1L || !is.numeric(k) || is.na(k) ||
+      !is.finite(k) || k < 1 || k != floor(k)) {
+    stop("`k` must be a single, positive integer.", call. = FALSE)
+  }
+
+  if (k > n_points) {
+    stop("`k` must be less than or equal to the number of conditional-mean points.",
+         call. = FALSE)
+  }
+
+  selected_rows <- sample.int(n_points, size = k, replace = FALSE)
+  return(cond_mean_df[selected_rows, , drop = FALSE])
+}
 
 
 #' Create initial origin coordinates using k-means++ or greedy k-means++
