@@ -476,6 +476,10 @@ em_softassign <- function(cond_mean,
 
   convergence <- FALSE
 
+  #prepping for m-step
+  a_mat_list <- make_a_matrices(k)
+  a_mat_list_transpose <- lapply(a_mat_list, function(x) t(x))
+  cond_var_list_inverse <- lapply(cond_var, function(x) solve(x))
 
 
   #===============================
@@ -522,21 +526,32 @@ em_softassign <- function(cond_mean,
     #across all possible latent variable (location membership) states and the
     #corresponding responsibilities
     #maximizing the expected complete-data log-likelihood
-    m_val <- stats::optim(
-      par = Xold, #starting parameter values at Xold
-      fn = m_step,
-      r_list= pair_w_list,
-      cond_mean_list = cond_mean,
-      cond_var_list = cond_var,
-      group_count = k,
-      method = "BFGS",
-      control = c(maxit = 1000)
-    )
 
-    message('convergence: ', m_val$convergence)
-    message('message: ', m_val$message)
-    Xnew <- m_val$par
+    Xnew <- m_step_linear_solve(weight_list = pair_w_list,
+                                a_mat_list = a_mat_list,
+                                a_mat_list_transpose = a_mat_list_transpose,
+                                cond_mean_list = cond_mean,
+                                cond_var_list_inverse = cond_var_list_inverse,
+                                k = k,
+                                tree_count = tree_count)
 
+
+    # m_val <- stats::optim(
+    #   par = Xold, #starting parameter values at Xold
+    #   fn = m_step,
+    #   r_list= pair_w_list,
+    #   cond_mean_list = cond_mean,
+    #   cond_var_list = cond_var,
+    #   group_count = k,
+    #   method = "BFGS",
+    #   control = c(maxit = 1000)
+    # )
+
+    #message('convergence: ', m_val$convergence)
+    #message('message: ', m_val$message)
+    #Xnew <- m_val
+
+    #calculating the expected complete data log density
     qnew <- m_step(param = Xnew,
                    r_list = pair_w_list,
                    cond_mean_list = cond_mean,

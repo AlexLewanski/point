@@ -220,3 +220,105 @@ logL_groupmat <- function(Xmat,
 
   return(like_mat)
 }
+
+
+
+
+
+
+#' Matrix extract focal coordinates
+#'
+#' @param k first node
+#' @param l second node
+#' @param K number of groups
+#'
+#' @returns An A matrix
+#' @export
+#'
+make_a <- function(k, l, K) {
+
+  A <- matrix(0, nrow = 4, ncol = 2 * K)
+
+  # Insert identity matrices for the two group assignments
+  A[1:2, (2*k - 1):(2*k)] <- diag(2)
+  A[3:4, (2*l - 1):(2*l)] <- diag(2)
+
+  return(A)
+}
+
+
+#' List of "extraction" matrices
+#'
+#' @param K number of groups
+#'
+#' @returns A list of extraction matrices
+#' @export
+#'
+make_a_matrices <- function(K) {
+
+  A_list <- list() #vector("list", K * K)
+
+  for (k in seq_len(K)) {
+    for (l in seq_len(K)) {
+      A_list[[paste(k, l, sep = "_")]] <-  make_a(k, l, K = K)
+    }
+  }
+
+  return(A_list)
+}
+
+
+#' Function to extract relevant A matrix
+#'
+#' @param a_list list of A matrices
+#' @param k index of first node
+#' @param l index of second node
+#'
+#' @returns the focal A matrix
+#' @export
+#'
+get_a <- function(a_list, k, l) {
+  a_list[[paste(k, l, sep = "_")]]
+}
+
+
+#' Linear solution to soft assign m-step
+#'
+#' @param weight_list list of responsibilities
+#' @param a_mat_list list of A matrices
+#' @param a_mat_list_transpose list of transpose A matrices
+#' @param cond_mean_list list of conditional means
+#' @param cond_var_list_inverse list of inverse conditional variances
+#' @param k number of groups
+#' @param tree_count number of trees
+#'
+#' @returns solution
+#' @export
+#'
+m_step_linear_solve <- function(weight_list, a_mat_list, a_mat_list_transpose, cond_mean_list, cond_var_list_inverse, k, tree_count) {
+
+  #h_list <- list()
+  #b_list <- list()
+
+  h <- matrix(0, nrow = 2 * k, ncol = 2 * k)
+  b <- matrix(0, nrow = 2 * k, ncol = 1)
+
+  for (t in 1:tree_count) {
+    for (i in 1:k) {
+      for (j in 1:k) {
+
+        shared_hb_term <- weight_list[[t]][i,j] * get_a(a_mat_list_transpose, i, j) %*% cond_var_list_inverse[[t]]
+        #h_list[[length(h_list) + 1]] <- shared_hb_term %*% get_a(a_mat_list, i, j)
+        #b_list[[length(b_list) + 1]] <- shared_hb_term %*% cond_mean_list[[t]]
+
+        h <- h + shared_hb_term %*% get_a(a_mat_list, i, j)
+        b <- b + shared_hb_term %*% cond_mean_list[[t]]
+      }
+    }
+  }
+
+  #h <- Reduce("+", h_list)
+  #b <- Reduce("+", b_list)
+
+  return(as.vector(t(solve(h, b))))
+}
