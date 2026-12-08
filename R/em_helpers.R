@@ -106,8 +106,6 @@ normalize_loglik <- function(loglik_mat) {
     stop("All log-likelihoods are -Inf; normalization is undefined.")
   }
 
-
-
   #NORMALIZE: normalize the likelihoods so that they sum to 1. Because we are
   #initially calculating log likelihoods, I am using the log-sum-exp approach to
   #avoid underflow issues
@@ -158,7 +156,7 @@ logL_groupmat_multitree <- function(Xvec,
 
 #' Calculate log likelihood of coordinate values.
 #'
-#' @param Xmat Matrix of coordinates to calcualate the log likelihood of.
+#' @param Xmat Matrix of coordinates to calculate the log likelihood of.
 #' @param group_count The number of groups (K)
 #' @param cond_mean conditional mean.
 #' @param cond_var conditional variance--covariance matrix.
@@ -220,10 +218,6 @@ logL_groupmat <- function(Xmat,
 
   return(like_mat)
 }
-
-
-
-
 
 
 #' Matrix extract focal coordinates

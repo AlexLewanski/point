@@ -12,6 +12,7 @@ em_wrapper(
   max_stp = 20,
   conv_thresh = 1e-05,
   lik_equality_tol = 1e-06,
+  est_equality_tol = 1e-05,
   init_method = "random",
   sp_bounds = NULL,
   retain_all_outputs = TRUE,
@@ -34,6 +35,8 @@ em_wrapper(
 \item{conv_thresh}{The difference in observed likelihoods between runs to use as the convergence threshold.}
 
 \item{lik_equality_tol}{Value under which likelihoods are considered equivalent.}
+
+\item{est_equality_tol}{Value under which the estimates of runs are considered equivalent.}
 
 \item{init_method}{The method to use for initialization of the origin coordinates. The options are "random", "random_means", "kpp", or "greedy_kpp". The latter two implement k-means++ or greedy k-means++ on the conditional means (default: "random").}
 

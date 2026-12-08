@@ -263,7 +263,7 @@ relabel_loc <- function(name_vec, map) {
 #' @returns Processed output of EM algorithm.
 #' @export
 #'
-process_em_output <- function(output_list, lik_tol = 1e-6, duplicated_tol = 1e-12, assignment_approach) {
+process_em_output <- function(output_list, lik_tol = 1e-6, duplicated_tol = 1e-6, assignment_approach) {
   #recover()
   assignment_approach <- match.arg(assignment_approach, choices = c("soft", "hard"), several.ok = FALSE)
 

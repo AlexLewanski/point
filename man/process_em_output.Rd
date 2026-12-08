@@ -7,7 +7,7 @@
 process_em_output(
   output_list,
   lik_tol = 1e-06,
-  duplicated_tol = 1e-12,
+  duplicated_tol = 1e-06,
   assignment_approach
 )
 }

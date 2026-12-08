@@ -7,7 +7,7 @@
 logL_groupmat(Xmat, group_count, cond_mean, cond_var, normalize = FALSE)
 }
 \arguments{
-\item{Xmat}{Matrix of coordinates to calcualate the log likelihood of.}
+\item{Xmat}{Matrix of coordinates to calculate the log likelihood of.}
 
 \item{group_count}{The number of groups (K)}
 

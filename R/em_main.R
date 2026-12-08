@@ -7,6 +7,7 @@
 #' @param max_stp The maximum number of steps allowed in the EM algorithm.
 #' @param conv_thresh The difference in observed likelihoods between runs to use as the convergence threshold.
 #' @param lik_equality_tol Value under which likelihoods are considered equivalent.
+#' @param est_equality_tol Value under which the estimates of runs are considered equivalent.
 #' @param init_method The method to use for initialization of the origin coordinates. The options are "random", "random_means", "kpp", or "greedy_kpp". The latter two implement k-means++ or greedy k-means++ on the conditional means (default: "random").
 #' @param sp_bounds List of two vectors indicating minimum and maximum x and y values.
 #' @param retain_all_outputs Boolean indicating whether or not to retain all outputs
@@ -24,6 +25,7 @@ em_wrapper <- function(times = 1,
                        max_stp = 20,
                        conv_thresh = 1e-5,
                        lik_equality_tol = 1e-6,
+                       est_equality_tol = 1e-5,
                        init_method = "random",
                        sp_bounds = NULL,
                        retain_all_outputs = TRUE,
@@ -76,6 +78,7 @@ em_wrapper <- function(times = 1,
 
   process_output_list <- process_em_output(output_list = est_list,
                                            lik_tol = lik_equality_tol,
+                                           duplicated_tol = est_equality_tol,
                                            assignment_approach = em_type)
 
   if (isTRUE(retain_all_outputs)) process_output_list[['extra_info']][['output_list']] <- est_list
